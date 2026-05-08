@@ -1,0 +1,1994 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>训练完整手册</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=DM+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #0a0a0a;
+  --surface: #111111;
+  --surface2: #1a1a1a;
+  --border: #222222;
+  --accent: #c8f060;
+  --accent2: #60c8f0;
+  --accent3: #f06090;
+  --text: #e8e8e8;
+  --text-dim: #888;
+  --text-dimmer: #444;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Noto Sans SC', sans-serif;
+  font-weight: 300;
+  line-height: 1.7;
+  min-height: 100vh;
+}
+
+/* NAV */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(10,10,10,0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 16px;
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+nav::-webkit-scrollbar { display: none; }
+nav button {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 14px 16px;
+  cursor: pointer;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  letter-spacing: 0.05em;
+}
+nav button.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+nav button:hover:not(.active) { color: var(--text); }
+
+/* SECTIONS */
+.section { display: none; padding: 24px 16px 80px; max-width: 680px; margin: 0 auto; }
+.section.active { display: block; }
+
+/* HERO CARD */
+.hero {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 160px; height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(200,240,96,0.08) 0%, transparent 70%);
+}
+.hero-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--accent);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.hero h1 {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: 12px;
+}
+.hero p { font-size: 13px; color: var(--text-dim); line-height: 1.8; }
+
+/* SECTION TITLE */
+.sec-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text-dimmer);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin: 28px 0 12px;
+}
+
+/* STAT ROW */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 12px;
+  text-align: center;
+}
+.stat-num {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--accent);
+  font-family: 'DM Mono', monospace;
+}
+.stat-label { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+
+/* EXERCISE CARD */
+.ex-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.ex-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  cursor: pointer;
+  user-select: none;
+}
+.ex-num {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.ex-info { flex: 1; }
+.ex-name { font-size: 15px; font-weight: 500; }
+.ex-target { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+.ex-sets {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--accent2);
+  background: rgba(96,200,240,0.08);
+  padding: 4px 10px;
+  border-radius: 20px;
+  flex-shrink: 0;
+}
+.ex-chevron {
+  font-size: 10px;
+  color: var(--text-dimmer);
+  margin-left: 4px;
+  transition: transform 0.2s;
+  flex-shrink: 0;
+}
+.ex-card.open .ex-chevron { transform: rotate(180deg); }
+
+.ex-body {
+  display: none;
+  padding: 0 16px 16px;
+  border-top: 1px solid var(--border);
+}
+.ex-card.open .ex-body { display: block; }
+
+.ex-steps {
+  margin: 14px 0 0;
+  list-style: none;
+  counter-reset: step;
+}
+.ex-steps li {
+  counter-increment: step;
+  display: flex;
+  gap: 12px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.7;
+}
+.ex-steps li::before {
+  content: counter(step);
+  min-width: 22px; height: 22px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text-dimmer);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.key-point {
+  background: rgba(200,240,96,0.05);
+  border: 1px solid rgba(200,240,96,0.15);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--accent);
+  line-height: 1.7;
+}
+.key-point::before { content: '⚡ 关键感受 · '; font-weight: 700; }
+
+/* WEEK TABLE */
+.week-grid { margin-bottom: 20px; }
+.week-day {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.day-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text-dimmer);
+  min-width: 32px;
+  padding-top: 2px;
+}
+.day-content { flex: 1; }
+.day-title { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+.day-desc { font-size: 12px; color: var(--text-dim); }
+.day-badge {
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-family: 'DM Mono', monospace;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.badge-high { background: rgba(240,96,144,0.12); color: var(--accent3); }
+.badge-mid { background: rgba(96,200,240,0.12); color: var(--accent2); }
+.badge-low { background: rgba(200,240,96,0.08); color: var(--accent); }
+.badge-rest { background: rgba(136,136,136,0.1); color: var(--text-dim); }
+
+/* TIPS */
+.tip-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 10px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.tip-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.tip-title { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+.tip-desc { font-size: 12px; color: var(--text-dim); line-height: 1.7; }
+
+/* PROGRESS */
+.phase-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 10px;
+}
+.phase-week { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--accent); margin-bottom: 6px; }
+.phase-title { font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+.phase-desc { font-size: 12px; color: var(--text-dim); line-height: 1.7; }
+
+/* TAG */
+.tag {
+  display: inline-block;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  margin: 2px 2px 0 0;
+  font-family: 'DM Mono', monospace;
+}
+.tag-green { background: rgba(200,240,96,0.1); color: var(--accent); }
+.tag-blue { background: rgba(96,200,240,0.1); color: var(--accent2); }
+.tag-red { background: rgba(240,96,144,0.1); color: var(--accent3); }
+
+/* DIVIDER */
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 20px 0;
+}
+
+/* RESTORE BOX */
+.restore-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.8;
+  margin-bottom: 10px;
+}
+.restore-box strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<nav>
+  <button class="active" onclick="show('overview')">总览</button>
+  <button onclick="show('equipment')">器械使用</button>
+  <button onclick="show('alignment')">力线纠正</button>
+  <button onclick="show('oleg')">O型腿矫正</button>
+  <button onclick="show('core')">腹部核心</button>
+  <button onclick="show('legs')">腿部训练</button>
+  <button onclick="show('stairs')">爬楼梯</button>
+  <button onclick="show('cooldown')">训练后放松</button>
+  <button onclick="show('week')">一周计划</button>
+  <button onclick="show('priority')">优先级&排班</button>
+  <button onclick="show('recovery')">恢复策略</button>
+</nav>
+
+<!-- OVERVIEW -->
+<div id="overview" class="section active">
+  <div class="hero">
+    <div class="hero-label">完整训练手册 · 91年男性</div>
+    <h1>四肢已瘦<br>现在攻腹部</h1>
+    <p>当前状态：四肢瘦、背部瘦、腰侧紧致，腹部脂肪顽固，跑步时小腿外翻、膝盖力线偏移，伴有轻微O型腿（膝内翻）。本手册整合所有训练模块，随时查阅，不需要向上翻。</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-num">6</div>
+      <div class="stat-label">训练模块</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">5天</div>
+      <div class="stat-label">每周训练</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">35岁</div>
+      <div class="stat-label">针对恢复</div>
+    </div>
+  </div>
+
+  <div class="sec-title">核心问题诊断</div>
+  <div class="tip-card">
+    <div class="tip-icon">🎯</div>
+    <div>
+      <div class="tip-title">腹部顽固脂肪</div>
+      <div class="tip-desc">腹部是全身最后消脂的区域，属于生理规律而非训练失败。需要全身有氧+饮食节奏+深层核心重建三线并进，单靠卷腹无效。</div>
+    </div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-icon">⚠️</div>
+    <div>
+      <div class="tip-title">小腿外翻 / 力线偏移（优先处理）</div>
+      <div class="tip-desc">本质是臀中肌弱+踝关节背屈受限。跑步膝盖受力会持续累积损伤，必须先完成4-6周力线纠正再恢复跑步，暂以爬楼梯替代有氧。</div>
+    </div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-icon">🦵</div>
+    <div>
+      <div class="tip-title">轻微O型腿（膝内翻）</div>
+      <div class="tip-desc">膝盖间距较大、小腿向外弯曲。成因是髋内旋肌群紧张+髋外展/外旋肌群弱。需在力线纠正基础上增加专项O型腿矫正训练，同时拉伸内收肌群。功能性改善是现实目标，外观改善需长期坚持。</div>
+    </div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-icon">💪</div>
+    <div>
+      <div class="tip-title">腿部肌群不足</div>
+      <div class="tip-desc">腿部占全身肌肉60-70%，练腿触发的睾酮分泌是练手臂的4-5倍。35岁睾酮已开始自然下降，练腿是加速腹部脂肪消耗的最有效杠杆。</div>
+    </div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-icon">🏋️</div>
+    <div>
+      <div class="tip-title">器械升级（壶铃 + 哑铃3kg）</div>
+      <div class="tip-desc">壶铃是本计划最大升级点：壶铃摆荡直接强化臀大肌+腘绳肌+核心，30秒心率冲到有氧区间，比爬楼梯效率更高。哑铃3kg用于腹部负重和上肢辅助。详见「器械使用」标签。</div>
+    </div>
+  </div>
+
+  <div class="sec-title">训练优先级</div>
+  <div class="restore-box">
+    <strong>第一优先：</strong>力线纠正+O型腿矫正（每天做，保护膝盖）<br>
+    <strong>第二优先：</strong>腿部训练（每周2次，含壶铃摆荡升级版）<br>
+    <strong>第三优先：</strong>腹部核心（每周3次，含哑铃负重升级版）<br>
+    <strong>第四优先：</strong>爬楼梯+壶铃有氧（雨季替代跑步，每周3次）<br>
+    <strong>每次训练后：</strong>放松拉伸15分钟（促进恢复，缓解O型腿紧张肌群）
+  </div>
+</div>
+
+<!-- EQUIPMENT -->
+<div id="equipment" class="section">
+  <div class="hero">
+    <div class="hero-label">器械评估 · 整合方案</div>
+    <h1>壶铃 + 哑铃3kg<br>定向升级</h1>
+    <p>两件器械评估完毕。壶铃是本计划最大升级点，直接强化你最薄弱的臀腿后链，同时提供高效有氧。哑铃3kg定向用于腹部和上肢，不强行用到腿部。</p>
+  </div>
+
+  <div class="sec-title">器械评估结论</div>
+
+  <div class="tip-card">
+    <div class="tip-icon">🟢</div>
+    <div>
+      <div class="tip-title">壶铃 — 高度有用，是计划最大升级</div>
+      <div class="tip-desc">壶铃的核心价值是摆荡动作（髋铰链爆发力），不是重量。壶铃摆荡30秒即可将心率推至目标区间，同时大量激活臀大肌和腘绳肌——恰好是你O型腿和力线问题的核心薄弱区。用于腿部训练、有氧替代和O型腿强化三个场景。</div>
+    </div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-icon">🟡</div>
+    <div>
+      <div class="tip-title">哑铃3kg — 部分有用，定向使用</div>
+      <div class="tip-desc">3kg对腿部训练太轻，深蹲和硬拉基本无感。但以下场景完全够用：腹部卷腹加重（让腹部训练进阶）、侧卧抬腿踝部负重（强化O型腿矫正）、上肢推拉辅助。不要强行用于腿部主力动作。</div>
+    </div>
+  </div>
+
+  <div class="sec-title">壶铃核心动作（3个）</div>
+
+  <div class="ex-card open">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">K1</div>
+      <div class="ex-info">
+        <div class="ex-name">壶铃摆荡（Kettlebell Swing）</div>
+        <div class="ex-target">臀大肌 · 腘绳肌 · 核心 · 有氧</div>
+      </div>
+      <div class="ex-sets">20次×4组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>双脚与肩同宽或略宽，脚尖微外展，壶铃放在双脚前方约30厘米</li>
+        <li>俯身用双手抓住壶铃，背部挺直，臀部向后推（髋铰链，不是蹲下）</li>
+        <li>壶铃向后摆，感受腘绳肌被拉伸，然后用臀部爆发式向前顶髋，壶铃靠惯性荡至胸口高度</li>
+        <li>壶铃落回时屁股主动向后坐吸收，不要用腰接力，再次摆荡</li>
+        <li>全程膝盖对准脚尖，腰背挺直，核心收紧，做20次×4组</li>
+      </ul>
+      <div class="key-point">发力点是臀部向前顶，不是手臂向上抬。壶铃到顶时感受臀部完全夹紧、髋关节锁定的瞬间。这是动作的核心时刻。错误版本是靠手臂举壶铃，那样练的是肩膀不是臀腿。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">K2</div>
+      <div class="ex-info">
+        <div class="ex-name">壶铃罗马尼亚硬拉</div>
+        <div class="ex-target">腘绳肌 · 臀大肌 · 脊柱稳定</div>
+      </div>
+      <div class="ex-sets">10次×3组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>单手持壶铃（或双手），站立，双脚与髋同宽</li>
+        <li>吸气，屁股向后推，上身前倾，壶铃沿腿前侧缓慢下移</li>
+        <li>感受大腿后侧强烈拉伸，下移到小腿中段停1秒</li>
+        <li>呼气，臀部夹紧向前顶髋，上身还原，全程膝盖微弯不锁死</li>
+      </ul>
+      <div class="key-point">壶铃比哑铃重心更低、握感更稳，硬拉时能更自然地保持背部中立位。比3kg哑铃提供更大训练刺激，是腿部后链最优先升级的动作。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">K3</div>
+      <div class="ex-info">
+        <div class="ex-name">壶铃单腿硬拉（进阶）</div>
+        <div class="ex-target">腘绳肌 · 臀大肌 · 单腿平衡 · 力线整合</div>
+      </div>
+      <div class="ex-sets">每侧8次×3组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>单手持壶铃，右手持铃，右腿单腿站立，左腿微抬</li>
+        <li>上身前倾同时左腿向后抬起保持平衡，壶铃沿右腿前侧下移</li>
+        <li>感受右侧腘绳肌拉伸，下移到小腿中段停1秒</li>
+        <li>右臀夹紧发力站起，全程右膝微弯，注意站立腿膝盖不要内扣</li>
+      </ul>
+      <div class="key-point">这个动作同时挑战力线稳定性——单腿站立时臀中肌必须激活才能保持膝盖不内扣，是腿部训练+力线纠正的高效整合。O型腿的人做这个动作时格外注意站立腿膝盖追踪。建议先做2-3周双腿硬拉再引入这个版本。</div>
+    </div>
+  </div>
+
+  <div class="sec-title">哑铃3kg定向动作（3个）</div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">D1</div>
+      <div class="ex-info">
+        <div class="ex-name">哑铃负重卷腹</div>
+        <div class="ex-target">腹直肌进阶 · 增加阻力</div>
+      </div>
+      <div class="ex-sets">10次×3组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>躺平，膝盖弯曲，双手持一个哑铃（3kg）放在胸口</li>
+        <li>呼气卷腹，肩胛骨离地，停顿1秒感受腹直肌收紧</li>
+        <li>慢慢落回（3秒），全程下背贴地</li>
+        <li>当这个重量变轻松时，可以把哑铃举过头顶增加力矩</li>
+      </ul>
+      <div class="key-point">当徒手卷腹做15次已经感觉轻松时，加哑铃是最直接的进阶方式。3kg足够在腹部动作上提供有效阻力，不需要更重。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">D2</div>
+      <div class="ex-info">
+        <div class="ex-name">哑铃踝部负重侧卧抬腿</div>
+        <div class="ex-target">臀中肌强化 · O型腿矫正进阶</div>
+      </div>
+      <div class="ex-sets">每侧12次×3组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>将哑铃用毛巾或袜子绑在踝关节上方（或手持），侧卧</li>
+        <li>上方腿伸直，脚尖向前，缓慢向上抬起约45度，停2秒</li>
+        <li>慢慢落回，不要完全并拢，保持张力</li>
+        <li>负重让臀中肌需要更大力量才能完成动作，效果比徒手强一倍</li>
+      </ul>
+      <div class="key-point">负重后你会立刻感觉到臀部外侧的燃烧感更强烈。这是O型腿矫正最直接的进阶版本，在徒手版做满20次感觉轻松后引入。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">D3</div>
+      <div class="ex-info">
+        <div class="ex-name">哑铃单臂划船</div>
+        <div class="ex-target">背阔肌 · 菱形肌 · 核心抗旋</div>
+      </div>
+      <div class="ex-sets">每侧12次×3组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>右手持哑铃，右膝和右手撑在椅子或床上，身体平行地面</li>
+        <li>左手持哑铃自然下垂，呼气时向上拉至腰侧，感受背部收缩</li>
+        <li>停顿1秒，慢慢放下，全程躯干不要旋转</li>
+        <li>每侧12次×3组，组间休息60秒</li>
+      </ul>
+      <div class="key-point">3kg划船重量适中，背部肌肉的神经激活比重量更重要。感受是背部外侧（肩胛骨向脊柱靠拢）在发力，不是手臂在拉。</div>
+    </div>
+  </div>
+
+  <div class="sec-title">壶铃重量建议</div>
+  <div class="restore-box">
+    <strong>如果壶铃较轻（4-8kg）：</strong>摆荡做20-25次/组，硬拉做12次/组，可以做完整的动作范围练习。<br><br>
+    <strong>如果壶铃较重（12-16kg）：</strong>摆荡做10-15次/组，重点感受臀部发力，单腿硬拉暂时跳过，先做双腿版本。<br><br>
+    <strong>判断合适重量的方法：</strong>做10次摆荡后心率明显上升但动作不变形，说明重量合适。如果5次就动作崩，减轻；20次后还没感觉，偏轻。
+  </div>
+
+  <div class="sec-title">器械整合进各模块的位置</div>
+  <div class="tip-card">
+    <div class="tip-icon">🦵</div>
+    <div>
+      <div class="tip-title">腿部训练（周一/周五）</div>
+      <div class="tip-desc">周一：将罗马尼亚硬拉升级为壶铃版（K2），周五后链日加入壶铃单腿硬拉（K3，第3周后引入）。</div>
+    </div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-icon">💥</div>
+    <div>
+      <div class="tip-title">有氧训练（周二/周四）</div>
+      <div class="tip-desc">在爬楼梯前或后加入壶铃摆荡4组（K1）。摆荡+爬楼梯组合是本计划热量消耗最高的训练日，对腹部脂肪消耗效果最强。</div>
+    </div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-icon">🎯</div>
+    <div>
+      <div class="tip-title">腹部训练（周三）</div>
+      <div class="tip-desc">卷腹升级为哑铃负重版（D1），当徒手版做15次感觉轻松后切换。俄罗斯转体可以双手抱住哑铃增加阻力。</div>
+    </div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-icon">🦿</div>
+    <div>
+      <div class="tip-title">O型腿矫正（每天）</div>
+      <div class="tip-desc">侧卧抬腿升级为哑铃踝部负重版（D2），在徒手版做满25次/侧感觉轻松后引入。</div>
+    </div>
+  </div>
+</div>
+
+<!-- ALIGNMENT -->
+<div id="alignment" class="section">
+  <div class="hero">
+    <div class="hero-label">模块一</div>
+    <h1>力线纠正</h1>
+    <p>每天做，每次15分钟。不影响训练恢复，反而促进血液循环。训练日在热身时完成，非训练日单独做。</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-num">每天</div><div class="stat-label">训练频率</div></div>
+    <div class="stat"><div class="stat-num">20分</div><div class="stat-label">每次时长</div></div>
+    <div class="stat"><div class="stat-num">6-8周</div><div class="stat-label">见效周期</div></div>
+  </div>
+
+  <div class="sec-title">5个纠正动作（按顺序做）</div>
+
+  <div class="ex-card open">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">01</div>
+      <div class="ex-info">
+        <div class="ex-name">踝关节松动</div>
+        <div class="ex-target">踝关节背屈 · 小腿前侧</div>
+      </div>
+      <div class="ex-sets">每侧15次</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>面对墙站立，右脚距墙约15厘米，左脚向后迈一步</li>
+        <li>右膝盖向前推，去触碰墙面</li>
+        <li>脚跟必须全程不离地，这是唯一要求</li>
+        <li>推到最远处停1秒，收回，重复15次，换左脚</li>
+      </ul>
+      <div class="key-point">小腿前侧和踝关节有拉伸感。脚跟绝对不能抬起。小腿外翻很多时候源于踝关节背屈受限，这是根源性修复动作。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">02</div>
+      <div class="ex-info">
+        <div class="ex-name">贝壳式</div>
+        <div class="ex-target">臀中肌 · 髋外展肌群</div>
+      </div>
+      <div class="ex-sets">每侧15次×2组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>侧卧，髋关节弯曲约45度，膝盖弯曲约90度，双脚并拢</li>
+        <li>上方膝盖像贝壳开口一样向上打开，脚跟保持并拢</li>
+        <li>骨盆不能后翻，不能用屁股带动，只用臀部外侧发力</li>
+        <li>打开到最高点停2秒，慢慢落回，每侧15次做2组</li>
+      </ul>
+      <div class="key-point">是臀部外侧（臀中肌）在用力，不是大腿后侧。用手摸臀部外侧确认它在收紧。这是最直接激活臀中肌的动作。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">03</div>
+      <div class="ex-info">
+        <div class="ex-name">弹力带侧走</div>
+        <div class="ex-target">臀中肌 · 髋外展持续张力</div>
+      </div>
+      <div class="ex-sets">左右各10步×3组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>弹力带套在膝盖上方，双脚与肩同宽站立</li>
+        <li>半蹲姿势：膝盖微弯，臀部略往后坐</li>
+        <li>向右侧走10步，再向左走10步，保持半蹲不站起来</li>
+        <li>全程膝盖朝向脚尖第二趾，不能内扣，重复3组</li>
+      </ul>
+      <div class="key-point">臀部外侧持续有燃烧感才对。没有弹力带可跳过，有的话必须做——它提供持续阻力，让臀中肌无法偷懒。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">04</div>
+      <div class="ex-info">
+        <div class="ex-name">单腿站立</div>
+        <div class="ex-target">踝关节稳定 · 本体感觉</div>
+      </div>
+      <div class="ex-sets">每侧30秒×2次</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>单腿站立，另一脚抬起，保持30秒</li>
+        <li>观察支撑腿：膝盖是否往内倒？踝关节是否内旋？</li>
+        <li>第1-2周：睁眼做，专注感受踝关节稳定</li>
+        <li>第3-4周：进阶到闭眼做，难度大幅提升</li>
+        <li>第5周起：站在折叠毛巾上做，模拟不稳定地面</li>
+      </ul>
+      <div class="key-point">脚的三点要踩实：大脚趾根部、小脚趾根部、脚跟，三点构成三角形全程贴地。这三角形稳住了，踝关节才真正稳定。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">05</div>
+      <div class="ex-info">
+        <div class="ex-name">深蹲力线检查</div>
+        <div class="ex-target">膝关节追踪 · 全链条整合</div>
+      </div>
+      <div class="ex-sets">10次×2组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>双脚与肩同宽，脚尖向外约15-30度</li>
+        <li>用手机侧面录自己，检查膝盖有没有往内扣、脚跟有没有抬起</li>
+        <li>慢慢蹲下，下蹲3秒，起来1秒</li>
+        <li>如果发现膝盖内扣：用"把地板向外撑开"的感觉站起来</li>
+      </ul>
+      <div class="key-point">这个动作既是训练也是自我检测。每天做，观察自己的力线是否在进步。录视频是最客观的方法，不要只靠感觉。</div>
+    </div>
+  </div>
+
+  <div class="sec-title">最佳训练时机</div>
+  <div class="tip-card">
+    <div class="tip-icon">🥇</div>
+    <div><div class="tip-title">训练前热身（最优）</div><div class="tip-desc">激活的臀中肌在后续训练中持续在线，深蹲等动作质量直接提升，一举两得。</div></div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-icon">🥈</div>
+    <div><div class="tip-title">早上起床后</div><div class="tip-desc">给身体热机，改善全天走路和活动的力线质量。35岁后早上关节会有轻微僵硬感，做完会明显感觉灵活。</div></div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-icon">🥉</div>
+    <div><div class="tip-title">睡前（简化版）</div><div class="tip-desc">只做踝关节松动+贝壳式，5分钟，当拉伸放松用。单腿站立和侧走放到白天做，睡前神经唤醒度不够。</div></div>
+  </div>
+</div>
+
+<!-- CORE -->
+<div id="core" class="section">
+  <div class="hero">
+    <div class="hero-label">模块二</div>
+    <h1>腹部核心训练</h1>
+    <p>每周3次，隔天做。先激活深层腹横肌，再强化表层肌群。卷腹不能直接消腹部脂肪，但重建核心能让腰围视觉上更收紧。</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-num">3次</div><div class="stat-label">每周频率</div></div>
+    <div class="stat"><div class="stat-num">25-30分</div><div class="stat-label">每次时长</div></div>
+    <div class="stat"><div class="stat-num">45-60秒</div><div class="stat-label">组间休息</div></div>
+  </div>
+
+  <div class="sec-title">第一层：深层核心激活（必做）</div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">01</div>
+      <div class="ex-info">
+        <div class="ex-name">腹式呼吸激活</div>
+        <div class="ex-target">腹横肌 · 深层核心唤醒</div>
+      </div>
+      <div class="ex-sets">2分钟</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>躺平，双膝弯曲，双手放在肚脐两侧</li>
+        <li>用鼻子慢慢吸气4秒，感受肚子向四周膨胀，手能感觉被撑起</li>
+        <li>用嘴慢慢呼气6秒，主动将肚脐往脊柱方向"收进去"</li>
+        <li>在最后1-2秒保持收紧，感受腹部内部的张力</li>
+      </ul>
+      <div class="key-point">呼气末尾那个"收进去"的感觉，就是腹横肌在工作。很多人从来没感受过这块肌肉。这是整套训练最重要的感受建立。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">02</div>
+      <div class="ex-info">
+        <div class="ex-name">死虫式 Dead Bug</div>
+        <div class="ex-target">腹横肌 · 深层稳定核心</div>
+      </div>
+      <div class="ex-sets">每侧8次×3组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>躺平，双臂垂直向上伸，双腿抬起膝盖弯90度（像仰躺的虫）</li>
+        <li>腰部全程贴地，这是唯一要求，不能拱起来</li>
+        <li>呼气时，右臂往头顶方向延伸，同时左腿往前伸直但不落地，保持2秒</li>
+        <li>吸气收回，换另一侧，共每侧8次×3组</li>
+      </ul>
+      <div class="key-point">如果腰开始拱起，说明核心撑不住了，把腿伸出的幅度减小，不要强行完成。这个动作比卷腹难，但对深层核心的激活效果强3-4倍。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">03</div>
+      <div class="ex-info">
+        <div class="ex-name">平板支撑</div>
+        <div class="ex-target">腹横肌 · 全核心稳定</div>
+      </div>
+      <div class="ex-sets">30秒×3组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>俯卧，双肘撑地在肩膀正下方，脚尖或膝盖撑地</li>
+        <li>臀部不能翘起也不能塌下去，身体是一条直线</li>
+        <li>呼气时主动把肚脐往上"提"一下，感受核心更紧</li>
+        <li>撑不住了宁可休息，不要用腰代偿</li>
+      </ul>
+      <div class="key-point">不是撑时间，是撑住那个"提着肚子"的感觉。质量比时长重要，20秒标准动作优于40秒塌腰动作。</div>
+    </div>
+  </div>
+
+  <div class="sec-title">第二层：腹直肌+腹斜肌强化（必做）</div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">04</div>
+      <div class="ex-info">
+        <div class="ex-name">卷腹（非仰卧起坐）</div>
+        <div class="ex-target">腹直肌上段</div>
+      </div>
+      <div class="ex-sets">12次×3组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>躺平，膝盖弯曲，双手轻放耳旁（不要抱头！）</li>
+        <li>呼气时，只把肩胛骨离地，下背始终贴地</li>
+        <li>眼睛看斜上方45度，不是看天花板也不是看肚子</li>
+        <li>停顿1秒感受腹直肌上段收紧，然后慢慢落回去（3秒）</li>
+      </ul>
+      <div class="key-point">不是靠惯性"坐起来"，是缓慢控制。下放过程比上去更重要，那才是真正在练。抱头会造成颈部代偿，效果大打折扣。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">05</div>
+      <div class="ex-info">
+        <div class="ex-name">反向卷腹</div>
+        <div class="ex-target">腹直肌下段（下腹部）</div>
+      </div>
+      <div class="ex-sets">10次×3组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>躺平，双腿伸直并拢抬至与地面45度，双手放身体两侧撑地</li>
+        <li>呼气时，用腹部力量把臀部微微抬离地面（约5-10厘米）</li>
+        <li>停顿1秒感受下腹部收紧，慢慢落回</li>
+        <li>腿不要完全落地，保持张力，再做下一次</li>
+      </ul>
+      <div class="key-point">是"卷"起来，不是靠腿的惯性甩。这个动作专攻下腹部，就是你肚子最突出的那个位置，是最对症的动作。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">06</div>
+      <div class="ex-info">
+        <div class="ex-name">俄罗斯转体</div>
+        <div class="ex-target">腹斜肌 · 腰侧塑形</div>
+      </div>
+      <div class="ex-sets">每侧10次×3组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>坐在地上，膝盖弯曲，上身后倾约45度，双手合十</li>
+        <li>呼气时转向右侧，感受右侧腰收紧，回到中间，转向左侧</li>
+        <li>简单版：脚踩地；进阶版：脚抬起离地</li>
+        <li>转的是躯干，不是只动手臂</li>
+      </ul>
+      <div class="key-point">转动时能感受到腰两侧的肌肉轮流发力。你现在腰两侧已经开始紧致，这个动作会进一步强化这个优势。</div>
+    </div>
+  </div>
+
+  <div class="sec-title">4周进阶节奏</div>
+  <div class="phase-card">
+    <div class="phase-week">第 1-2 周</div>
+    <div class="phase-title">感受建立期</div>
+    <div class="phase-desc">严格按组数，专注感受每个动作的目标肌肉，宁可次数少也要做对。腹式呼吸每次做前必须做。</div>
+  </div>
+  <div class="phase-card">
+    <div class="phase-week">第 3-4 周</div>
+    <div class="phase-title">强度微增期</div>
+    <div class="phase-desc">死虫式增加到每侧12次，平板支撑增加到45秒，卷腹增加至15次，其余不变。</div>
+  </div>
+  <div class="phase-card">
+    <div class="phase-week">第 5 周起</div>
+    <div class="phase-title">进阶动作期</div>
+    <div class="phase-desc">反向卷腹进阶到腿完全伸直版本，俄罗斯转体改为脚抬起版本，平板支撑进阶到60秒。</div>
+  </div>
+</div>
+
+<!-- LEGS -->
+<div id="legs" class="section">
+  <div class="hero">
+    <div class="hero-label">模块三</div>
+    <h1>腿部训练</h1>
+    <p>每周2次，间隔3天以上。35岁腿部恢复需60-72小时，组间休息90秒。练腿触发的睾酮分泌是加速腹部脂肪消耗最有效的杠杆。</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-num">2次</div><div class="stat-label">每周上限</div></div>
+    <div class="stat"><div class="stat-num">72小时</div><div class="stat-label">恢复窗口</div></div>
+    <div class="stat"><div class="stat-num">90秒</div><div class="stat-label">组间休息</div></div>
+  </div>
+
+  <div class="sec-title">6个核心动作</div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">01</div>
+      <div class="ex-info">
+        <div class="ex-name">徒手深蹲</div>
+        <div class="ex-target">股四头肌 · 臀大肌 · 腘绳肌</div>
+      </div>
+      <div class="ex-sets">15次×3组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>双脚与肩同宽，脚尖向外15-30度</li>
+        <li>吸气，屁股向后向下坐，像坐椅子一样，膝盖沿脚尖方向推出不内扣</li>
+        <li>下蹲到大腿平行地面或略低，停1秒</li>
+        <li>呼气，脚跟发力站起来，下蹲3秒站起1秒</li>
+      </ul>
+      <div class="key-point">全程脚跟不离地，腰背挺直不弓腰，膝盖对准第二脚趾。这个节奏比快速蹲起效果强一倍，慢下去才是真正在练。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">02</div>
+      <div class="ex-info">
+        <div class="ex-name">罗马尼亚硬拉</div>
+        <div class="ex-target">腘绳肌 · 臀大肌 · 竖脊肌</div>
+      </div>
+      <div class="ex-sets">12次×3组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>双手各握哑铃（或矿泉水瓶），双脚与髋同宽站立</li>
+        <li>吸气，屁股向后推，上身前倾，哑铃沿大腿前侧缓慢下滑</li>
+        <li>感受大腿后侧有明显拉伸感，下滑到小腿中段停1秒</li>
+        <li>呼气，臀部夹紧，上身抬起还原，膝盖全程微弯不锁死</li>
+      </ul>
+      <div class="key-point">是髋关节铰链动作，不是弯腰捡东西。腰背始终挺直，感受大腿后侧被拉伸，这个拉伸感说明你做对了。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">03</div>
+      <div class="ex-info">
+        <div class="ex-name">分腿蹲</div>
+        <div class="ex-target">股四头肌 · 臀大肌 · 单腿稳定</div>
+      </div>
+      <div class="ex-sets">每侧10次×3组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>前脚向前迈一大步，后脚放在椅子或沙发上（膝盖高度）</li>
+        <li>前腿膝盖弯曲下蹲，前膝不超过脚尖太多</li>
+        <li>下蹲到前大腿接近平行地面，停1秒</li>
+        <li>下蹲时有意识让膝盖对准脚尖，站起时臀部发力</li>
+      </ul>
+      <div class="key-point">单腿承重，对力线纠正有直接帮助。这个动作同时解决腿部力量和膝盖追踪两个问题，是效率最高的腿部动作之一。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">04</div>
+      <div class="ex-info">
+        <div class="ex-name">臀桥</div>
+        <div class="ex-target">臀大肌 · 腘绳肌 · 腹横肌</div>
+      </div>
+      <div class="ex-sets">15次×3组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>躺平，膝盖弯曲，双脚踩地与髋同宽，手臂放身体两侧</li>
+        <li>呼气，臀部发力向上顶，直到髋部、膝盖、肩膀成一条直线</li>
+        <li>顶部夹紧臀部停2秒，这是关键</li>
+        <li>吸气慢慢落回，臀部不完全落地，保持张力再做下一次</li>
+      </ul>
+      <div class="key-point">顶部停顿2秒是关键，很多人快速上下，臀肌根本没有充分收缩。进阶版：单腿臀桥，难度和刺激度翻倍。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">05</div>
+      <div class="ex-info">
+        <div class="ex-name">侧卧抬腿</div>
+        <div class="ex-target">臀中肌 · 髋外展（直接针对外翻）</div>
+      </div>
+      <div class="ex-sets">每侧15次×3组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>侧卧，身体成一直线，下方手臂枕头</li>
+        <li>上方腿伸直，脚尖向前（不是向上）</li>
+        <li>缓慢向上抬起约45度，停2秒，慢慢落回但不完全并拢</li>
+        <li>保持张力持续做，不要用腰发力</li>
+      </ul>
+      <div class="key-point">是臀部外侧在把腿抬起来。用手摸臀部外侧确认肌肉在收缩。这个动作和力线纠正的贝壳式目标相同，但更强化外展力量。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">06</div>
+      <div class="ex-info">
+        <div class="ex-name">靠墙静蹲</div>
+        <div class="ex-target">股四头肌 · 膝关节稳定</div>
+      </div>
+      <div class="ex-sets">30-45秒×3组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>背靠墙，双脚向前走约半步，缓慢下蹲到大腿平行地面（膝盖弯90度）</li>
+        <li>膝盖对准脚尖，不要超过脚尖太多，保持不动</li>
+        <li>坚持30-45秒，组间休息60秒</li>
+        <li>股四头肌有明显酸痛感是正常的，说明在工作</li>
+      </ul>
+      <div class="key-point">等长收缩，对膝关节周围肌肉强化效果极好，同时没有动态冲击，对你现在膝盖有力线问题的阶段最安全。</div>
+    </div>
+  </div>
+
+  <div class="sec-title">两次腿训的分工</div>
+  <div class="tip-card">
+    <div class="tip-icon">📅</div>
+    <div>
+      <div class="tip-title">周一：全腿（前链主导）</div>
+      <div class="tip-desc">深蹲+罗马尼亚硬拉+分腿蹲+臀桥，以股四头肌和臀大肌为主，强度较高。</div>
+    </div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-icon">📅</div>
+    <div>
+      <div class="tip-title">周五：后链+稳定（臀中肌主导）</div>
+      <div class="tip-desc">分腿蹲+臀桥+侧卧抬腿+靠墙静蹲，以腘绳肌、臀中肌和膝关节稳定为主，恢复压力更小。</div>
+    </div>
+  </div>
+</div>
+
+<!-- STAIRS -->
+<div id="stairs" class="section">
+  <div class="hero">
+    <div class="hero-label">模块四</div>
+    <h1>爬楼梯有氧</h1>
+    <p>雨季替代跑步方案。比平地走路效率高3-4倍，心率可达最大心率65-80%，正好落在脂肪燃烧最佳区间。17楼完全够用。</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-num">117-152</div><div class="stat-label">目标心率/分</div></div>
+    <div class="stat"><div class="stat-num">3次</div><div class="stat-label">每周频率</div></div>
+    <div class="stat"><div class="stat-num">下楼</div><div class="stat-label">坐电梯</div></div>
+  </div>
+
+  <div class="sec-title">四种爬法</div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">A</div>
+      <div class="ex-info">
+        <div class="ex-name">连续往返（基础减脂）</div>
+        <div class="ex-target">稳态有氧 · 脂肪燃烧</div>
+      </div>
+      <div class="ex-sets">×6次·30分钟</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>上17楼，坐电梯下来，立刻再爬，重复6次</li>
+        <li>总时间约30分钟，心率稳定在有氧区间</li>
+        <li>下楼坐电梯，不走楼梯，保护膝盖</li>
+      </ul>
+      <div class="key-point">最基础的方式，适合初期或疲劳时。心率稳定，脂肪燃烧效率高，适合任何状态下完成。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">B</div>
+      <div class="ex-info">
+        <div class="ex-name">间歇爬（效率最高）</div>
+        <div class="ex-target">HIIT · 代谢提升6-8小时</div>
+      </div>
+      <div class="ex-sets">×4次·20分钟</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>正常速度爬5层，然后用最快速度冲刺爬3层</li>
+        <li>再正常速度爬3层恢复，到顶坐电梯下</li>
+        <li>重复4次，总时间约20分钟</li>
+      </ul>
+      <div class="key-point">脂肪燃烧效率比匀速爬高40%，训练后代谢提升持续6-8小时。时间短但效果最强，精力好时优先选这个。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">C</div>
+      <div class="ex-info">
+        <div class="ex-name">负重爬</div>
+        <div class="ex-target">增加热量消耗25-30%</div>
+      </div>
+      <div class="ex-sets">×5次</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>背包里放2-3个矿泉水瓶（约3-5公斤），正常速度爬</li>
+        <li>相同动作热量消耗提升25-30%</li>
+        <li>膝盖不适时不要加负重，感觉良好再用</li>
+      </ul>
+      <div class="key-point">对臀腿的力量刺激更接近深蹲。力线纠正稳定后再使用，避免负重放大错误力线造成膝盖磨损。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">D</div>
+      <div class="ex-info">
+        <div class="ex-name">双步爬（臀腿激活）</div>
+        <div class="ex-target">臀大肌激活·力线练习整合</div>
+      </div>
+      <div class="ex-sets">×5次</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>每步跨两级台阶而不是一级，迈大步</li>
+        <li>感受臀部发力推起身体，而不是小腿蹬</li>
+        <li>有意识让膝盖对准脚尖，不要内扣</li>
+      </ul>
+      <div class="key-point">对臀大肌的激活是普通爬楼的2倍。爬楼梯训练和力线纠正合并成一件事，效率翻倍。这是最推荐的方式。</div>
+    </div>
+  </div>
+
+  <div class="sec-title">爬楼梯必做热身（5分钟）</div>
+  <div class="restore-box">
+    <strong>贝壳式</strong> 15次×2组（激活臀中肌，保护膝盖）<br>
+    <strong>深蹲</strong> 10次（热身关节）<br>
+    <strong>踝关节松动</strong> 每侧10次（防止外翻加剧）<br><br>
+    这5分钟能让臀中肌先"上线"，爬楼梯时膝盖受力减少30%。冷启动直接爬对你当前膝盖状态有风险。
+  </div>
+
+  <div class="sec-title">落脚方式（重要）</div>
+  <div class="tip-card">
+    <div class="tip-icon">✅</div>
+    <div>
+      <div class="tip-title">正确：整个脚掌踩实，脚跟发力</div>
+      <div class="tip-desc">整个脚掌踩实台阶，重心在脚跟，感受臀部发力推起身体。</div>
+    </div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-icon">❌</div>
+    <div>
+      <div class="tip-title">错误：前脚掌踩台阶</div>
+      <div class="tip-desc">前脚掌踩台阶会让小腿过度代偿，加剧外翻，也更容易疲劳。</div>
+    </div>
+  </div>
+</div>
+
+<!-- O-LEG CORRECTION -->
+<div id="oleg" class="section">
+  <div class="hero">
+    <div class="hero-label">模块补充 · O型腿矫正</div>
+    <h1>轻微膝内翻<br>功能性改善</h1>
+    <p>O型腿成因：髋内旋肌群（内收肌、阔筋膜张肌）长期紧张，髋外展/外旋肌群（臀中肌、臀大肌、梨状肌）长期偏弱，两者失衡导致膝盖向外偏移。矫正逻辑：拉伸紧张侧 + 强化薄弱侧，同步进行。</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-num">每天</div><div class="stat-label">频率</div></div>
+    <div class="stat"><div class="stat-num">15-20分</div><div class="stat-label">每次时长</div></div>
+    <div class="stat"><div class="stat-num">12周+</div><div class="stat-label">见效周期</div></div>
+  </div>
+
+  <div class="restore-box" style="border-left:3px solid var(--accent3)">
+    <strong>重要认知：</strong>成年后骨骼形态基本固定，O型腿的骨骼角度无法通过训练改变。但通过强化臀中肌+外旋肌群、拉伸内收肌，可以改善膝盖追踪轨迹、减少关节磨损、让站姿和步态明显改善。<strong>功能性改善是现实目标</strong>，不要追求"腿变直"的外观奇迹。
+  </div>
+
+  <div class="sec-title">第一步：拉伸紧张肌群（每天必做）</div>
+
+  <div class="ex-card open">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">拉1</div>
+      <div class="ex-info">
+        <div class="ex-name">内收肌拉伸（蝴蝶式）</div>
+        <div class="ex-target">大腿内侧内收肌群</div>
+      </div>
+      <div class="ex-sets">保持60秒×2组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>坐在地上，双脚脚掌相对合拢，脚跟靠近身体</li>
+        <li>双手握住双脚，上身保持直立，不要弓腰驼背</li>
+        <li>双膝自然向地面下压，感受大腿内侧有明显拉伸感</li>
+        <li>保持60秒，不要弹震，均匀呼吸，重复2组</li>
+      </ul>
+      <div class="key-point">大腿内侧（腹股沟向下延伸的区域）有持续拉伸感才对。不要用手肘强压膝盖，靠重力自然下沉即可。内收肌紧张是O型腿最主要的软组织原因。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">拉2</div>
+      <div class="ex-info">
+        <div class="ex-name">阔筋膜张肌/IT筋膜拉伸</div>
+        <div class="ex-target">大腿外侧 · 髂胫束</div>
+      </div>
+      <div class="ex-sets">每侧30秒×2组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>站立，右腿向左腿后方交叉，右脚落在左脚左侧</li>
+        <li>上身向左侧弯曲，右手可以扶墙保持平衡</li>
+        <li>感受右侧大腿外侧从髋部到膝盖有拉伸感</li>
+        <li>保持30秒，换另一侧，各做2组</li>
+      </ul>
+      <div class="key-point">大腿外侧（从臀部外侧到膝盖外侧）有线状拉伸感。髂胫束过紧会向外拉扯膝盖，加重O型腿步态，这个拉伸和O型腿矫正直接相关。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">拉3</div>
+      <div class="ex-info">
+        <div class="ex-name">梨状肌拉伸（4字拉伸）</div>
+        <div class="ex-target">髋外旋深层肌群</div>
+      </div>
+      <div class="ex-sets">每侧45秒×2组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>躺平，右膝弯曲，右脚踝搭在左膝上方，形成数字"4"的形状</li>
+        <li>双手环抱左大腿后侧，将左腿拉向胸口</li>
+        <li>感受右侧臀部深处有明显拉伸感</li>
+        <li>保持45秒，换左腿，各做2组</li>
+      </ul>
+      <div class="key-point">臀部深处（不是表面）有钝痛或拉伸感才对。梨状肌过紧会影响髋关节外旋能力，和O型腿的深层机制密切相关。</div>
+    </div>
+  </div>
+
+  <div class="sec-title">第二步：强化薄弱肌群（每天必做）</div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">强1</div>
+      <div class="ex-info">
+        <div class="ex-name">髋外旋强化（坐姿抗阻外旋）</div>
+        <div class="ex-target">髋外旋肌群 · 梨状肌</div>
+      </div>
+      <div class="ex-sets">每侧15次×3组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>坐在椅子上，双脚平放地面，膝盖弯90度</li>
+        <li>将弹力带绕在双膝上方，或双手放在膝盖内侧提供阻力</li>
+        <li>右膝盖向外打开（外旋），对抗弹力带/手的阻力，停2秒</li>
+        <li>缓慢收回，感受臀部深处外旋肌发力，每侧15次×3组</li>
+      </ul>
+      <div class="key-point">是臀部深层（不是大腿）在用力把膝盖向外推。这个动作专门强化髋外旋肌群，是O型腿功能性矫正最关键的训练。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">强2</div>
+      <div class="ex-info">
+        <div class="ex-name">侧卧蚌式（进阶版贝壳式）</div>
+        <div class="ex-target">臀中肌 · 髋外展</div>
+      </div>
+      <div class="ex-sets">每侧20次×3组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>侧卧，弹力带套在膝盖上方，髋关节弯曲45度，膝盖弯90度</li>
+        <li>上方膝盖对抗弹力带阻力向上打开，脚跟保持并拢</li>
+        <li>打开到最高点停2秒，感受臀部外侧强烈收缩</li>
+        <li>慢慢落回，不要完全并拢，保持张力，每侧20次×3组</li>
+      </ul>
+      <div class="key-point">比普通贝壳式多了弹力带阻力，对臀中肌的刺激更强。如果没有弹力带，普通贝壳式也可以，但次数增加到每侧25次。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">强3</div>
+      <div class="ex-info">
+        <div class="ex-name">靠墙内旋抗阻（内收肌强化）</div>
+        <div class="ex-target">内收肌 · 膝关节内侧稳定</div>
+      </div>
+      <div class="ex-sets">保持30秒×3组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>靠墙静蹲姿势（大腿平行地面），在双膝之间夹一个折叠毛巾或软球</li>
+        <li>用双膝向内夹紧毛巾，感受大腿内侧用力</li>
+        <li>同时保持膝盖对准脚尖，不要完全内扣</li>
+        <li>保持夹紧状态30秒，休息30秒，重复3组</li>
+      </ul>
+      <div class="key-point">大腿内侧有持续收缩感。O型腿的人内收肌往往既紧张（需要拉伸）又缺乏功能性力量（需要强化），这个动作补充功能性内收力量。</div>
+    </div>
+  </div>
+
+  <div class="sec-title">O型腿日常注意事项</div>
+  <div class="tip-card">
+    <div class="tip-icon">🧘</div>
+    <div>
+      <div class="tip-title">站立时不要习惯性外八</div>
+      <div class="tip-desc">很多O型腿的人站立时脚尖过度外展（外八字）来"补偿"膝盖间距，这反而强化了错误力线。站立时双脚保持平行或轻微外展15度以内。</div>
+    </div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-icon">🪑</div>
+    <div>
+      <div class="tip-title">坐姿不要跷二郎腿</div>
+      <div class="tip-desc">跷二郎腿会持续拉紧髂胫束和外旋肌群，强化O型腿的肌肉不平衡。有意识地双脚平放地面，膝盖对齐脚尖。</div>
+    </div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-icon">🏃</div>
+    <div>
+      <div class="tip-title">走路有意识"脚跟先落地"</div>
+      <div class="tip-desc">O型腿的人走路容易用前脚掌或外侧落地，加剧外翻。有意识地脚跟先落地，重心从外侧滚动到脚掌中心，这个习惯长期坚持对步态改善显著。</div>
+    </div>
+  </div>
+</div>
+
+<!-- COOLDOWN -->
+<div id="cooldown" class="section">
+  <div class="hero">
+    <div class="hero-label">训练后必做</div>
+    <h1>放松拉伸<br>15分钟</h1>
+    <p>训练后的放松不是可选项，是恢复的一部分。35岁筋膜弹性下降，训练后不拉伸会导致肌肉持续紧张、关节活动度下降，加速疲劳积累。</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-num">每次</div><div class="stat-label">训练后做</div></div>
+    <div class="stat"><div class="stat-num">15分</div><div class="stat-label">总时长</div></div>
+    <div class="stat"><div class="stat-num">训练后</div><div class="stat-label">最佳时机</div></div>
+  </div>
+
+  <div class="restore-box">
+    <strong>为什么训练后拉伸比训练前更重要：</strong>训练后肌肉温度高、血流充沛，是筋膜最"柔软"的时候，拉伸效果是冷身体的2倍以上。训练前做动态热身，训练后做静态拉伸，两者不能互换。
+  </div>
+
+  <div class="sec-title">全身放松顺序（从下到上）</div>
+
+  <div class="ex-card open">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">R1</div>
+      <div class="ex-info">
+        <div class="ex-name">小腿拉伸（靠墙弓步）</div>
+        <div class="ex-target">腓肠肌 · 比目鱼肌</div>
+      </div>
+      <div class="ex-sets">每侧45秒×2组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>面墙站立，右脚在前（距墙约30厘米），左脚在后伸直</li>
+        <li>双手撑墙，身体前倾，感受左侧小腿后方强烈拉伸</li>
+        <li>保持45秒，换腿，各做2组</li>
+        <li>进阶：后腿膝盖微弯，拉伸更深层的比目鱼肌</li>
+      </ul>
+      <div class="key-point">小腿后方（从膝盖窝到脚跟）有拉伸感。爬楼梯和跑步后小腿最容易紧张，这是优先拉伸的部位，同时对踝关节活动度有直接改善。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">R2</div>
+      <div class="ex-info">
+        <div class="ex-name">大腿后侧拉伸（腘绳肌）</div>
+        <div class="ex-target">腘绳肌 · 坐骨神经减压</div>
+      </div>
+      <div class="ex-sets">每侧45秒×2组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>躺平，右腿伸直抬起，双手环抱右大腿后侧</li>
+        <li>慢慢将腿拉向胸口，保持膝盖尽量伸直</li>
+        <li>感受大腿后侧从臀部到膝盖窝的拉伸感</li>
+        <li>保持45秒，不要弹震，均匀呼吸，换腿，各做2组</li>
+      </ul>
+      <div class="key-point">腘绳肌是深蹲、硬拉后最需要放松的肌群，紧张的腘绳肌会向前拉扯骨盆，导致腰椎压力增加和腹部前突（加重肚子大的视觉效果）。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">R3</div>
+      <div class="ex-info">
+        <div class="ex-name">大腿内侧拉伸（内收肌）</div>
+        <div class="ex-target">内收肌群 · O型腿必做</div>
+      </div>
+      <div class="ex-sets">保持60秒×2组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>坐在地上，双脚脚掌相对合拢（蝴蝶式），脚跟靠近身体</li>
+        <li>上身保持直立，双膝自然向地面下沉</li>
+        <li>感受大腿内侧持续拉伸感，保持60秒</li>
+        <li>可以轻轻用手肘向下压膝盖增加深度，但不要强压</li>
+      </ul>
+      <div class="key-point">O型腿必做项目。内收肌紧张同时存在于O型腿问题中，训练后拉伸能缓解一天的积累紧张，长期坚持对膝盖间距的视觉改善有帮助。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">R4</div>
+      <div class="ex-info">
+        <div class="ex-name">髂腰肌拉伸（跪姿弓步）</div>
+        <div class="ex-target">髂腰肌 · 骨盆前倾矫正</div>
+      </div>
+      <div class="ex-sets">每侧45秒×2组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>右膝跪地，左脚向前迈一大步，左膝弯约90度</li>
+        <li>上身直立，骨盆轻微向前推，感受右侧髋部前方（腹股沟深处）拉伸</li>
+        <li>双手可以放在左膝上保持平衡，保持45秒</li>
+        <li>换另一侧，各做2组</li>
+      </ul>
+      <div class="key-point">髋部前方深处（不是大腿前侧）有拉伸感才对。久坐导致髂腰肌缩短是骨盆前倾的主因，骨盆前倾会让肚子更突出。拉伸髂腰肌对腹部视觉效果有直接帮助。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">R5</div>
+      <div class="ex-info">
+        <div class="ex-name">臀部放松（鸽子式简化版）</div>
+        <div class="ex-target">臀大肌 · 梨状肌 · 深层髋旋转</div>
+      </div>
+      <div class="ex-sets">每侧60秒×2组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>躺平，右膝弯曲，右脚踝搭在左膝上（4字形）</li>
+        <li>双手环抱左大腿后侧，将双腿拉向胸口</li>
+        <li>感受右侧臀部深处有拉伸或钝痛感</li>
+        <li>保持60秒，均匀深呼吸，换腿，各做2组</li>
+      </ul>
+      <div class="key-point">臀部深处（坐骨区域）有压迫感或拉伸感才对。腿部训练后臀大肌充血紧张，这个动作是最有效的臀部放松，同时帮助梨状肌恢复弹性，对O型腿矫正有协同作用。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">R6</div>
+      <div class="ex-info">
+        <div class="ex-name">脊柱旋转放松</div>
+        <div class="ex-target">胸腰椎 · 腹斜肌 · 竖脊肌</div>
+      </div>
+      <div class="ex-sets">每侧30秒×2组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>躺平，双臂向两侧展开成T字形，掌心向上</li>
+        <li>右膝弯曲抬起，缓慢向左侧倒，头转向右侧</li>
+        <li>感受腰部和背部的旋转拉伸，保持30秒</li>
+        <li>回到中间，换另一侧，各做2组</li>
+      </ul>
+      <div class="key-point">腰部和背部有轻微旋转拉伸感。腹部训练和腿部训练后竖脊肌和腹斜肌会有轻微紧张，这个动作是最简单有效的脊柱减压方式，对改善睡眠质量也有帮助。</div>
+    </div>
+  </div>
+
+  <div class="ex-card">
+    <div class="ex-header" onclick="toggle(this)">
+      <div class="ex-num">R7</div>
+      <div class="ex-info">
+        <div class="ex-name">猫牛式（脊柱流动）</div>
+        <div class="ex-target">脊柱全段 · 核心放松</div>
+      </div>
+      <div class="ex-sets">各10次，2组</div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <ul class="ex-steps">
+        <li>四肢撑地，手在肩膀正下方，膝盖在髋关节正下方</li>
+        <li>吸气：腰部下沉，臀部翘起，头抬起（牛式）</li>
+        <li>呼气：腰部拱起，臀部收紧，头低下（猫式）</li>
+        <li>配合呼吸缓慢流动，各做10次，重复2组</li>
+      </ul>
+      <div class="key-point">整个脊柱都有流动感，不是只动腰。这是整套放松动作的收尾，让脊柱从压缩状态回到中立位，做完后会感觉整个背部明显放松。</div>
+    </div>
+  </div>
+
+  <div class="sec-title">按训练类型的放松重点</div>
+  <div class="tip-card">
+    <div class="tip-icon">🦵</div>
+    <div>
+      <div class="tip-title">腿部训练后</div>
+      <div class="tip-desc">重点做R2（腘绳肌）+R4（髂腰肌）+R5（臀部），加上R1（小腿），约12分钟。腿部肌群体积大，训练后积累乳酸最多，不拉伸第二天会非常酸痛。</div>
+    </div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-icon">💪</div>
+    <div>
+      <div class="tip-title">腹部训练后</div>
+      <div class="tip-desc">重点做R6（脊柱旋转）+R7（猫牛式）+R4（髂腰肌），约8分钟。核心训练后髂腰肌和竖脊肌会代偿紧张，不放松会加剧骨盆前倾。</div>
+    </div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-icon">🪜</div>
+    <div>
+      <div class="tip-title">爬楼梯后</div>
+      <div class="tip-desc">重点做R1（小腿）+R2（腘绳肌）+R3（内收肌），约10分钟。爬楼梯对踝关节和小腿的累积压力大，这三个动作直接针对受力最集中的区域。</div>
+    </div>
+  </div>
+
+  <div class="sec-title">泡沫轴（有条件使用）</div>
+  <div class="restore-box">
+    如果有泡沫轴，在静态拉伸前先滚压大腿外侧（髂胫束）和小腿后侧各60秒，效果会提升30-40%。滚压时停在最痛的点10-15秒再移动，不要快速来回滚。<br><br>
+    <strong>O型腿专项：</strong>泡沫轴滚压大腿外侧（髂胫束）是缓解外侧紧张、改善膝盖追踪最直接的方式，每天睡前滚压1分钟，坚持4周会感受到明显变化。
+  </div>
+</div>
+
+<!-- WEEK PLAN -->
+<div id="week" class="section">
+  <div class="hero">
+    <div class="hero-label">整合计划</div>
+    <h1>单休 / 双休<br>两套方案</h1>
+    <p>根据本周休息情况切换。核心逻辑不变：腿部间隔72小时，腹部隔天，力线纠正每天，训练后放松每次必做。</p>
+  </div>
+
+  <div style="display:flex;gap:8px;margin-bottom:16px">
+    <button id="tab-single" onclick="switchWeek('single')" style="flex:1;padding:12px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:#000;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer">单休周</button>
+    <button id="tab-double" onclick="switchWeek('double')" style="flex:1;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text-dim);font-family:inherit;font-size:13px;font-weight:500;cursor:pointer">双休周</button>
+  </div>
+
+  <div id="week-single" class="week-grid">
+    <div class="restore-box" style="margin-bottom:12px;border-left:3px solid var(--accent)">
+      <strong>单休周逻辑：</strong>周六是「主动恢复日」，只做纠正和拉伸，让周五腿训充分恢复到下周一。
+    </div>
+    <div class="week-day">
+      <div class="day-label">周一</div>
+      <div class="day-content">
+        <div class="day-title">腿部全训 + 腹部</div>
+        <div class="day-desc">力线热身20分钟 → 深蹲+壶铃硬拉K2+分腿蹲+臀桥 → 腹部呼吸+死虫+平板 → 放松15分钟</div>
+        <div style="margin-top:6px">
+          <span class="tag tag-green">55分钟</span>
+          <span class="tag tag-red">高强度</span>
+          <span class="tag tag-red">🏋️壶铃</span>
+        </div>
+      </div>
+      <div class="day-badge badge-high">高</div>
+    </div>
+
+    <div class="week-day">
+      <div class="day-label">周二</div>
+      <div class="day-content">
+        <div class="day-title">壶铃摆荡 + 爬楼梯 + 上肢</div>
+        <div class="day-desc">力线热身10分钟 → 壶铃摆荡K1×4组 → 爬楼梯间歇B×3次 → 单臂划船D3+俯卧撑 → 放松15分钟</div>
+        <div style="margin-top:6px"><span class="tag tag-green">50分钟</span><span class="tag tag-blue">中</span><span class="tag tag-red">🏋️壶铃</span></div>
+      </div>
+      <div class="day-badge badge-mid">中</div>
+    </div>
+
+    <div class="week-day">
+      <div class="day-label">周三</div>
+      <div class="day-content">
+        <div class="day-title">力线纠正 + 腹部全套</div>
+        <div class="day-desc">力线纠正+O型腿矫正20分钟 → 腹部全套含哑铃负重卷腹D1+俄罗斯转体哑铃版 → 放松拉伸15分钟（重点R4髂腰肌+R6脊柱旋转+R7猫牛式）</div>
+        <div style="margin-top:6px"><span class="tag tag-green">45分钟</span><span class="tag tag-green">低</span><span class="tag tag-red">🏋️哑铃</span></div>
+      </div>
+      <div class="day-badge badge-low">低</div>
+    </div>
+
+    <div class="week-day">
+      <div class="day-label">周四</div>
+      <div class="day-content">
+        <div class="day-title">壶铃摆荡 + 爬楼梯 + 核心</div>
+        <div class="day-desc">力线热身10分钟 → 壶铃摆荡K1×4组 → 爬楼梯连续往返A×4次 → 平板+鸟狗式 → 放松15分钟</div>
+        <div style="margin-top:6px"><span class="tag tag-green">45分钟</span><span class="tag tag-blue">中</span><span class="tag tag-red">🏋️壶铃</span></div>
+      </div>
+      <div class="day-badge badge-mid">中</div>
+    </div>
+
+    <div class="week-day">
+      <div class="day-label">周五</div>
+      <div class="day-content">
+        <div class="day-title">腿部后链 + 腹部（器械进阶）</div>
+        <div class="day-desc">力线热身20分钟 → 分腿蹲+臀桥+D2踝部负重侧卧+靠墙静蹲+K3单腿硬拉（第3周引入）→ 腹部卷腹+反向+转体 → 放松15分钟</div>
+        <div style="margin-top:6px"><span class="tag tag-green">60分钟</span><span class="tag tag-red">高</span><span class="tag tag-red">🏋️器械</span></div>
+      </div>
+      <div class="day-badge badge-high">高</div>
+    </div>
+
+    <div class="week-day">
+      <div class="day-label">周六</div>
+      <div class="day-content">
+        <div class="day-title">⚠️ 主动恢复日（不加负荷）</div>
+        <div class="day-desc">只做：力线纠正5动作 + O型腿拉伸3动作，共20分钟。不做任何力量或有氧，让周五腿训充分恢复，为下周一蓄力。</div>
+        <div style="margin-top:6px"><span class="tag tag-green">20分钟</span><span class="tag tag-green">极低</span></div>
+      </div>
+      <div class="day-badge badge-rest">修复</div>
+    </div>
+    <div class="week-day">
+      <div class="day-label">周日</div>
+      <div class="day-content">
+        <div class="day-title">完全休息</div>
+        <div class="day-desc">不做任何训练。睡眠7小时以上，23:00前睡，不要打破这个节律。</div>
+      </div>
+      <div class="day-badge badge-rest">休</div>
+    </div>
+  </div>
+
+  <!-- DOUBLE REST WEEK -->
+  <div id="week-double" class="week-grid" style="display:none">
+    <div class="restore-box" style="margin-bottom:12px;border-left:3px solid var(--accent2)">
+      <strong>双休周红利：</strong>周六变为「半恢复+补充日」，可以加入O型腿强化和单周没时间做的内容。周日完全休息不变。
+    </div>
+    <div class="week-day">
+      <div class="day-label">周一</div>
+      <div class="day-content">
+        <div class="day-title">腿部全训 + 腹部</div>
+        <div class="day-desc">力线热身20分钟 → 深蹲+壶铃硬拉K2+分腿蹲+臀桥 → 腹部呼吸+死虫+平板 → 放松15分钟</div>
+        <div style="margin-top:6px"><span class="tag tag-green">55分钟</span><span class="tag tag-red">高</span><span class="tag tag-red">🏋️壶铃</span></div>
+      </div>
+      <div class="day-badge badge-high">高</div>
+    </div>
+    <div class="week-day">
+      <div class="day-label">周二</div>
+      <div class="day-content">
+        <div class="day-title">壶铃摆荡 + 爬楼梯 + 上肢</div>
+        <div class="day-desc">力线热身10分钟 → 壶铃摆荡K1×4组 → 爬楼梯间歇B×3次 → 单臂划船D3+俯卧撑 → 放松15分钟</div>
+        <div style="margin-top:6px"><span class="tag tag-green">50分钟</span><span class="tag tag-blue">中</span><span class="tag tag-red">🏋️壶铃</span></div>
+      </div>
+      <div class="day-badge badge-mid">中</div>
+    </div>
+    <div class="week-day">
+      <div class="day-label">周三</div>
+      <div class="day-content">
+        <div class="day-title">力线纠正 + 腹部全套</div>
+        <div class="day-desc">力线纠正+O型腿矫正20分钟 → 腹部全套含哑铃负重卷腹D1+俄罗斯转体哑铃版 → 放松拉伸15分钟（重点R4髂腰肌+R6脊柱旋转+R7猫牛式）</div>
+        <div style="margin-top:6px"><span class="tag tag-green">45分钟</span><span class="tag tag-green">低</span><span class="tag tag-red">🏋️哑铃</span></div>
+      </div>
+      <div class="day-badge badge-low">低</div>
+    </div>
+    <div class="week-day">
+      <div class="day-label">周四</div>
+      <div class="day-content">
+        <div class="day-title">壶铃摆荡 + 爬楼梯 + 核心</div>
+        <div class="day-desc">力线热身10分钟 → 壶铃摆荡K1×4组 → 爬楼梯连续往返A×4次 → 平板+鸟狗式 → 放松15分钟</div>
+        <div style="margin-top:6px"><span class="tag tag-green">45分钟</span><span class="tag tag-blue">中</span><span class="tag tag-red">🏋️壶铃</span></div>
+      </div>
+      <div class="day-badge badge-mid">中</div>
+    </div>
+    <div class="week-day">
+      <div class="day-label">周五</div>
+      <div class="day-content">
+        <div class="day-title">腿部后链 + 腹部（器械进阶）</div>
+        <div class="day-desc">力线热身20分钟 → 分腿蹲+臀桥+D2踝部负重侧卧+靠墙静蹲+K3单腿硬拉 → 腹部卷腹+反向+转体 → 放松15分钟</div>
+        <div style="margin-top:6px"><span class="tag tag-green">60分钟</span><span class="tag tag-red">高</span><span class="tag tag-red">🏋️器械</span></div>
+      </div>
+      <div class="day-badge badge-high">高</div>
+    </div>
+    <div class="week-day">
+      <div class="day-label">周六</div>
+      <div class="day-content">
+        <div class="day-title">✅ 双休红利：O型腿强化 + 散步</div>
+        <div class="day-desc">O型腿强化3动作（弹力带蚌式+髋外旋抗阻+靠墙夹球）20分钟 + 散步30分钟（有意识保持力线）。单休周放不下的内容在这里补回来。</div>
+        <div style="margin-top:6px"><span class="tag tag-green">50分钟</span><span class="tag tag-green">低</span></div>
+      </div>
+      <div class="day-badge badge-low">轻</div>
+    </div>
+    <div class="week-day">
+      <div class="day-label">周日</div>
+      <div class="day-content">
+        <div class="day-title">完全休息</div>
+        <div class="day-desc">双休周腿部有完整72小时恢复（周五→周一），下周一可以适当加大壶铃重量或深蹲次数。</div>
+      </div>
+      <div class="day-badge badge-rest">休</div>
+    </div>
+  </div>
+
+  <div class="sec-title">每天必做（无论哪种周）</div>
+  <div class="restore-box">
+    力线纠正5动作 + O型腿拉伸3动作，合并每天早起<strong>20分钟</strong>完成（06:05-06:25）。<br>
+    <strong>训练日：</strong>并入训练前热身，不额外占用时间<br>
+    <strong>非训练日：</strong>06:00起床后单独做，是当天唯一的训练内容<br>
+    <strong>睡前可选：</strong>踝关节松动+贝壳式，5分钟
+  </div>
+</div>
+
+<!-- PRIORITY -->
+<div id="priority" class="section">
+  <div class="hero">
+    <div class="hero-label">优先级 · 排班 · 早训时间线</div>
+    <h1>知道先做什么<br>才不会乱</h1>
+    <p>你的条件：23:00睡、06:00自然醒、7小时睡眠、精力充沛到8月。这是35岁训练者最理想的基础，计划按这个量身设计。</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-num">7h</div><div class="stat-label">每日睡眠 ✅</div></div>
+    <div class="stat"><div class="stat-num">3个月</div><div class="stat-label">精力窗口</div></div>
+    <div class="stat"><div class="stat-num">06:00</div><div class="stat-label">训练起点</div></div>
+  </div>
+
+  <div class="sec-title">动作优先级（绝对顺序）</div>
+
+  <div class="tip-card" style="border-left:3px solid var(--accent)">
+    <div class="tip-icon">🥇</div>
+    <div>
+      <div class="tip-title">第一级：每天必做，不可跳过</div>
+      <div class="tip-desc">力线纠正5动作 + O型腿拉伸3动作 = 每天<strong>20分钟</strong>（06:05-06:25）。逻辑：受伤风险优先于一切，这是保护膝盖的地基，跳过任何一天都是在透支。</div>
+    </div>
+  </div>
+  <div class="tip-card" style="border-left:3px solid var(--accent2)">
+    <div class="tip-icon">🥈</div>
+    <div>
+      <div class="tip-title">第二级：每周必须完成，顺序不可颠倒</div>
+      <div class="tip-desc">壶铃罗马尼亚硬拉K2（周一腿训核心）+ 壶铃摆荡K1（周二/周四有氧核心）+ 臀桥（每次腿训必做）。这三个是后链强化的骨架，O型腿和腹部脂肪的改善都依赖它们。</div>
+    </div>
+  </div>
+  <div class="tip-card" style="border-left:3px solid var(--accent3)">
+    <div class="tip-icon">🥉</div>
+    <div>
+      <div class="tip-title">第三级：每周应该完成，可根据精力微调</div>
+      <div class="tip-desc">深蹲+分腿蹲（腿部前链）+ 哑铃负重卷腹D1+反向卷腹（腹部进阶）+ D2踝部负重侧卧抬腿（O型腿进阶）。精力好全做，精力差可缩减组数但不跳过动作。</div>
+    </div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-icon">➕</div>
+    <div>
+      <div class="tip-title">第四级：有时间有精力的加餐</div>
+      <div class="tip-desc">壶铃单腿硬拉K3（第3周后引入）+ 俄罗斯转体哑铃版 + 爬楼梯双步爬D版 + 双休周O型腿强化补充。做了更好，没做不影响主线。</div>
+    </div>
+  </div>
+
+  <div class="sec-title">恢复时间精确表（35岁）</div>
+  <div class="restore-box">
+    <strong>腿部高强度（深蹲+硬拉）：</strong>72小时 → 周一练，周四才能再练<br>
+    <strong>腿部中强度（后链+静蹲）：</strong>48-60小时 → 周五练，周一可以<br>
+    <strong>壶铃摆荡：</strong>48小时 → 隔天做，不连续两天<br>
+    <strong>腹部核心：</strong>48小时 → 隔天做<br>
+    <strong>爬楼梯有氧：</strong>24小时 → 基本每天可做<br>
+    <strong>力线纠正+O型腿拉伸：</strong>0小时 → 每天，无恢复需求<br>
+    <strong>放松拉伸：</strong>0小时 → 每次训练后必做
+  </div>
+
+  <div class="sec-title">早晨训练时间线（06:00起 · 08:16出门）</div>
+
+  <div class="restore-box" style="margin-bottom:12px">
+    06:00起床到08:16出门，共<strong>136分钟</strong>。扣除洗漱换衣15分钟+早餐15分钟=30分钟固定开销，训练可用窗口为<strong>106分钟上限</strong>。高强度日（周一/周五）控制在100分钟内，中低强度日控制在85分钟内，留够缓冲不卡点。
+  </div>
+
+  <div class="phase-card" style="border-left-color:var(--accent2)">
+    <div class="phase-week">06:00 — 06:05</div>
+    <div class="phase-title">起床 · 喝温水200ml</div>
+    <div class="phase-desc">空腹做力线纠正和拉伸没问题。计划做壶铃摆荡的日子（周二/周四），可以同时吃半根香蕉，边吃边喝水，不额外占用时间。</div>
+  </div>
+
+  <div class="phase-card" style="border-left-color:var(--accent)">
+    <div class="phase-week">06:05 — 06:25</div>
+    <div class="phase-title">力线纠正 + O型腿拉伸（20分钟）</div>
+    <div class="phase-desc">5个力线动作+3个O型腿拉伸动作，合并压缩到20分钟完成。重点保证贝壳式、踝关节松动、内收肌拉伸三个最关键的动作，其余动作可适当缩减到最低次数。这是每天的地基，不可跳过。</div>
+  </div>
+
+  <div class="phase-card" style="border-left-color:var(--accent3)">
+    <div class="phase-week">06:25 — 07:25（高强度日）/ 07:10（中低强度日）</div>
+    <div class="phase-title">正式训练</div>
+    <div class="phase-desc">
+      <strong>周一/周五（高强度腿训日）：</strong>60分钟，组间休息严格控制90秒，不超时。<br>
+      <strong>周二/周四（壶铃+爬楼梯日）：</strong>45分钟，壶铃摆荡+爬楼梯节奏紧凑。<br>
+      <strong>周三（腹部日）：</strong>35分钟，核心动作节奏快，组间45秒。
+    </div>
+  </div>
+
+  <div class="phase-card" style="border-left-color:var(--accent2)">
+    <div class="phase-week">放松拉伸（15分钟，每次必做）</div>
+    <div class="phase-title">训练结束后立即开始</div>
+    <div class="phase-desc">高强度日结束约07:25，放松到07:40。中低强度日结束约07:10-07:15，放松到07:30。留出30-45分钟洗漱+早餐，08:16出门完全没压力。</div>
+  </div>
+
+  <div class="phase-card">
+    <div class="phase-week">07:30 — 08:10</div>
+    <div class="phase-title">洗漱换衣 + 早餐（40分钟缓冲）</div>
+    <div class="phase-desc">训练后30分钟内摄入蛋白质+碳水（鸡蛋+米饭/面包）有助于肌肉修复。40分钟缓冲足够，不需要赶。08:10出门，比打卡时间提前6分钟，不卡点。</div>
+  </div>
+
+  <div class="sec-title">3个月阶段目标（现在 → 8月）</div>
+  <div class="phase-card" style="border-left-color:var(--accent)">
+    <div class="phase-week">5月 — 6月 · 第1-8周</div>
+    <div class="phase-title">修复 + 建立基础</div>
+    <div class="phase-desc">每天力线纠正，建立臀中肌神经激活。壶铃从摆荡和双腿硬拉开始，第3周引入K3单腿硬拉。腹部第4周引入哑铃负重版。<br><br>
+    <strong>预期结果：</strong>跑步力线明显改善，爬楼梯膝盖不适消失，腰围开始收紧。</div>
+  </div>
+  <div class="phase-card" style="border-left-color:var(--accent2)">
+    <div class="phase-week">7月 — 8月 · 第9-16周</div>
+    <div class="phase-title">强化 + 塑形</div>
+    <div class="phase-desc">壶铃摆荡组数从4组增加到5-6组，单腿硬拉加重。腹部动作全面升级负重版。天晴后切换回跑步（跑走交替开始）。<br><br>
+    <strong>预期结果：</strong>腹部脂肪明显变化，腰线收紧可见，跑步力线恢复正常，力量水平比起点提升30-40%。</div>
+  </div>
+
+  <div class="sec-title">你的睡眠优势</div>
+  <div class="tip-card">
+    <div class="tip-icon">😴</div>
+    <div>
+      <div class="tip-title">23:00—06:00 · 7小时自然醒 = 最佳恢复条件</div>
+      <div class="tip-desc">睾酮和生长激素的分泌高峰在23:00-02:00的深度睡眠期，你的作息精准覆盖这个窗口。肌肉修复效率比熬夜者高30-40%，皮质醇被很好地控制。这是整套计划能发挥最大效果的根本原因，哪怕只有一个周末也不要打破这个节律。</div>
+    </div>
+  </div>
+
+  <div class="sec-title">精力下降时的应急方案</div>
+  <div class="restore-box">
+    精力不好的日子，按以下顺序砍掉：<br><br>
+    <strong>最先砍：</strong>爬楼梯（有氧可以补，受伤不能补）<br>
+    <strong>其次砍：</strong>第三/四级动作的组数减半<br>
+    <strong>绝对不砍：</strong>力线纠正+O型腿拉伸（第一级，每天必做）<br>
+    <strong>绝对不砍：</strong>训练后放松拉伸（砍训练量，不砍放松）<br><br>
+    <strong>最低有效剂量（任何时候都能完成）：</strong><br>
+    力线纠正+O型腿拉伸20分钟 + 壶铃摆荡2组 + 臀桥2组 + 放松10分钟 = <strong>38分钟</strong>
+  </div>
+</div>
+
+<!-- RECOVERY -->
+<div id="recovery" class="section">
+  <div class="hero">
+    <div class="hero-label">35岁恢复策略</div>
+    <h1>恢复不够<br>训练白费</h1>
+    <p>35岁和25岁的核心差异不是能练多重，而是恢复窗口变长。恢复质量直接决定训练效果，不是额外加分项。</p>
+  </div>
+
+  <div class="sec-title">恢复时间参考</div>
+  <div class="stats">
+    <div class="stat"><div class="stat-num">72h</div><div class="stat-label">腿部恢复</div></div>
+    <div class="stat"><div class="stat-num">48h</div><div class="stat-label">腹部恢复</div></div>
+    <div class="stat"><div class="stat-num">0h</div><div class="stat-label">力线纠正</div></div>
+  </div>
+
+  <div class="sec-title">三个比训练更重要的事</div>
+
+  <div class="tip-card">
+    <div class="tip-icon">😴</div>
+    <div>
+      <div class="tip-title">睡眠：每天7小时以上</div>
+      <div class="tip-desc">睡不够7小时，皮质醇升高，腹部脂肪优先堆积，睾酮分泌减少。这一条对腹部脂肪的影响比任何腹部训练动作都大。这不是建议，是机制。</div>
+    </div>
+  </div>
+
+  <div class="tip-card">
+    <div class="tip-icon">🍳</div>
+    <div>
+      <div class="tip-title">饮食节奏：三个具体动作</div>
+      <div class="tip-desc">早餐必须有蛋白质（鸡蛋/豆浆/牛奶），减少精制碳水（白面包/精米），晚餐尽量8点前吃完。不需要计算热量，做到这三点已经超过大多数人。</div>
+    </div>
+  </div>
+
+  <div class="tip-card">
+    <div class="tip-icon">🚶</div>
+    <div>
+      <div class="tip-title">每天8000步：腹部脂肪最可持续消法</div>
+      <div class="tip-desc">不用跑，走就够。对你目前膝盖有力线问题最安全，同时是消耗腹部脂肪最可持续的方式。步数来自日常走路，不需要额外安排时间。</div>
+    </div>
+  </div>
+
+  <div class="sec-title">35岁专项注意事项</div>
+
+  <div class="tip-card">
+    <div class="tip-icon">🔥</div>
+    <div>
+      <div class="tip-title">热身时间加长5分钟</div>
+      <div class="tip-desc">关节润滑液分泌减少，冷启动直接上强度容易受伤。力线纠正动作本身就是最好的热身，不需要额外设计。</div>
+    </div>
+  </div>
+
+  <div class="tip-card">
+    <div class="tip-icon">⏱️</div>
+    <div>
+      <div class="tip-title">组间休息不能省</div>
+      <div class="tip-desc">腿部训练组间90秒，腹部45-60秒，爬楼梯往返60-90秒。35岁ATP恢复速度慢，休息不够后面几组动作变形，练错位置还增加受伤风险。</div>
+    </div>
+  </div>
+
+  <div class="tip-card">
+    <div class="tip-icon">📉</div>
+    <div>
+      <div class="tip-title">完成率50%的解法</div>
+      <div class="tip-desc">把计划分为"必做清单"（4个动作）和"加餐清单"（2-3个）。精力好两个都做，精力差只做必做，但绝对做完。完成率从50%提升到接近100%，积累效果远大于偶尔的高强度训练。</div>
+    </div>
+  </div>
+
+  <div class="sec-title">跑步恢复时间线</div>
+  <div class="phase-card">
+    <div class="phase-week">第 1-4 周</div>
+    <div class="phase-title">停跑修复期</div>
+    <div class="phase-desc">完全停跑，用爬楼梯替代有氧。每天做力线纠正动作，建立臀中肌神经激活。</div>
+  </div>
+  <div class="phase-card">
+    <div class="phase-week">第 5-8 周</div>
+    <div class="phase-title">跑走交替期</div>
+    <div class="phase-desc">跑2分钟走1分钟，总时间25分钟，每周2次。跑步时检查膝盖是否内扣，有则降速缩步幅。</div>
+  </div>
+  <div class="phase-card">
+    <div class="phase-week">第 9-12 周</div>
+    <div class="phase-title">恢复慢跑期</div>
+    <div class="phase-desc">逐渐过渡到连续慢跑20-25分钟，每次跑前5分钟力线热身成为永久习惯。</div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="restore-box" style="text-align:center">
+    <strong>鞋底检查</strong><br>
+    把常穿的鞋翻过来看鞋底，内侧磨损明显比外侧多 → 说明长期旋前，考虑稳定型跑鞋（Brooks Adrenaline / 亚瑟士Kayano系列），从外部辅助力线纠正。
+  </div>
+</div>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const btns = document.querySelectorAll('nav button');
+  const ids = ['overview','equipment','alignment','oleg','core','legs','stairs','cooldown','week','priority','recovery'];
+  btns[ids.indexOf(id)].classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function switchWeek(type) {
+  const single = document.getElementById('week-single');
+  const double = document.getElementById('week-double');
+  const tabS = document.getElementById('tab-single');
+  const tabD = document.getElementById('tab-double');
+  if (type === 'single') {
+    single.style.display = 'block';
+    double.style.display = 'none';
+    tabS.style.background = 'var(--accent)'; tabS.style.color = '#000'; tabS.style.borderColor = 'var(--accent)'; tabS.style.fontWeight = '700';
+    tabD.style.background = 'var(--surface)'; tabD.style.color = 'var(--text-dim)'; tabD.style.borderColor = 'var(--border)'; tabD.style.fontWeight = '500';
+  } else {
+    single.style.display = 'none';
+    double.style.display = 'block';
+    tabD.style.background = 'var(--accent2)'; tabD.style.color = '#000'; tabD.style.borderColor = 'var(--accent2)'; tabD.style.fontWeight = '700';
+    tabS.style.background = 'var(--surface)'; tabS.style.color = 'var(--text-dim)'; tabS.style.borderColor = 'var(--border)'; tabS.style.fontWeight = '500';
+  }
+}
+
+function toggle(header) {
+  const card = header.parentElement;
+  card.classList.toggle('open');
+}
+
+// Open first card in each section by default
+document.querySelectorAll('.section').forEach(section => {
+  const first = section.querySelector('.ex-card');
+  if (first) first.classList.add('open');
+});
+</script>
+</body>
+</html>
